@@ -14,10 +14,10 @@
 6. [Настройки блока (`settingsSchema` и `WorkspaceBlock`)](#6-настройки-блока-settingsschema-и-workspaceblock)
    - [Схема `settingsSchema`](#61-схема-settingsschema)
    - [Получение настроек внутри блока (`:block="block"`)](#62-получение-настроек-внутри-блока-blockblock)
-   - [Текущее поведение `BlockSettingsModal` и рекомендации](#63-текущее-поведение-blocksettingsmodal-и-рекомендации)
+   - [Настройки блока в `BlockSettingsModal`](#63-настройки-блока-в-blocksettingsmodal)
 7. [Справочник API (`@tmadmin/sdk`)](#7-справочник-api-tmadminsdk)
    - [`defineBlock`](#defineblock)
-   - [`useTarget`, `onTargetConnect`, `onTargetReset`](#usetarget-ontargetconnect-ontargetreset)
+   - [`useTarget`, `connectTarget`, `onTargetConnect`, `onTargetReset`](#usetarget-connecttarget-ontargetconnect-ontargetreset)
    - [`usePluginStore`](#usepluginstore)
    - [`useSharedStore`](#usesharedstore)
    - [`useExec` и `powershellExec`](#useexec-и-powershellexec)
@@ -204,7 +204,7 @@ my-plugin/
 
 #### Поддерживаемые типы полей (`BlockSettingField`)
 
-Схема поддерживает 4 типа полей (`type`): `"string"`, `"number"`, `"boolean"`, `"select"`.
+Схема поддерживает 5 типов полей (`type`): `"string"`, `"number"`, `"boolean"`, `"select"`, `"array"`.
 
 ##### 1. Строковое поле (`type: "string"`)
 
@@ -261,6 +261,20 @@ my-plugin/
 | `tag` | `boolean` | Разрешить ввод пользовательских значений (тегов). |
 | `required` | `boolean` | Обязательность выбора. |
 
+##### 5. Список объектов (`type: "array"`)
+
+Позволяет описывать повторяющиеся однотипные элементы (например, список закладок, серверов или правил).
+
+| Свойство | Тип | Описание и ограничения |
+|---|---|---|
+| `type` | `"array"` | Обязательный дискриминатор типа. |
+| `itemFields` | `Record<BlockSettingKey, ArraySettingItemField>` | **Обязательно** (минимум 1 поле). Словарь полей каждого элемента массива. Поддерживает скалярные типы `"string"`, `"number"`, `"boolean"`, `"select"` (вложенные `array` не допускаются). Ключи проверяются по `BlockSettingKeySchema`. |
+| `label` | `string` | Отображаемая подпись списка (непустая строка). |
+| `description` | `string` | Пояснение к настройке. |
+| `default` | `Array<Record<string, unknown>>` | Массив объектов по умолчанию. Длина не должна превышать `maxItems`, если ограничение задано. |
+| `maxItems` | `number` | Максимальное количество элементов в списке (целое число от `1` до `100`). |
+| `addButtonLabel` | `string` | Пользовательский текст кнопки добавления элемента (непустая строка; по умолчанию `"Добавить"`). |
+
 #### Пример `settingsSchema` в `plugin.json`
 
 ```json
@@ -311,6 +325,31 @@ my-plugin/
         { "label": "Служба времени (W32Time)", "value": "W32Time" },
         "WinRM"
       ]
+    },
+    "bookmarks": {
+      "type": "array",
+      "label": "Закладки",
+      "description": "Список часто используемых каталогов для быстрого перехода",
+      "addButtonLabel": "Добавить закладку",
+      "maxItems": 20,
+      "default": [
+        { "label": "Общие отчёты", "path": "C:\\Reports" }
+      ],
+      "itemFields": {
+        "label": {
+          "type": "string",
+          "label": "Название",
+          "placeholder": "Например: Логи IIS",
+          "required": true
+        },
+        "path": {
+          "type": "string",
+          "label": "Путь",
+          "format": "directory",
+          "placeholder": "\\\\server\\share\\logs",
+          "required": true
+        }
+      }
     }
   }
 }
@@ -340,6 +379,17 @@ const settingsSchema: BlockSettingsSchemaDef = {
     type: "boolean",
     label: "Автообновление",
     default: true,
+  },
+  bookmarks: {
+    type: "array",
+    label: "Закладки",
+    addButtonLabel: "Добавить закладку",
+    maxItems: 20,
+    default: [{ label: "Общие отчёты", path: "C:\\Reports" }],
+    itemFields: {
+      label: { type: "string", label: "Название", required: true },
+      path: { type: "string", label: "Путь", format: "directory", required: true },
+    },
   },
 };
 
@@ -398,70 +448,74 @@ const isFillAvailable = computed<boolean>(() => Boolean(props.block?.fillAvailab
 
 ---
 
-### 6.3. Текущее поведение `BlockSettingsModal` и рекомендации
+### 6.3. Настройки блока в `BlockSettingsModal`
 
-Важно учитывать текущую реализацию окна настроек блока (`BlockSettingsModal.vue`):
+Модальное окно настроек блока (`BlockSettingsModal.vue`), открывающееся по нажатию на иконку шестерёнки в шапке блока в режиме редактирования, включает:
 
-- Сейчас стандартное модальное окно настроек блока отображает:
-  - общие настройки контейнера для любого блока: **«Заголовок блока»** (`config.title`) и переключатель **«Использовать всё доступное место»** (`block.fillAvailable`);
-  - встроенные секции для отдельных системных блоков (LAPS, `osaitp-cards`, список кнопок для `quick-actions`/`vnc`).
-- **Автоматическая генерация полей формы в `BlockSettingsModal` по произвольной `settingsSchema` стороннего плагина на данный момент ещё не подключена в UI модалки** (сама схема `settingsSchema` уже валидируется в `plugin.json` и поддерживается на уровне типов `defineBlock` и контрактов).
+1. **Общие настройки контейнера** (доступны для любого блока):
+   - **«Заголовок блока»** (`config.title`) — пользовательское название в шапке блока;
+   - переключатель **«Использовать всё доступное место»** (`block.fillAvailable`) — адаптивный полноразмерный режим на сетке.
+2. **Динамическую форму по `settingsSchema`** (секция **«Параметры плагина»**):
+   Если в манифесте `plugin.json` для блока задана `settingsSchema`, `BlockSettingsModal` автоматически инициализирует значения из `block.config` (с fallback на `default` из схемы), динамически рендерит все объявленные поля и при нажатии «Сохранить» записывает их в `block.config`:
+   - **`string`** — текстовое поле (`n-input`):
+     - при `format: "directory"` или `format: "file"` отображается поле ввода с кнопкой **«Обзор»**, открывающей нативный диалог выбора папки или файла;
+     - при `format: "password"` или `secret: true` — поле ввода пароля с переключением видимости;
+     - при `format: "textarea"` или `multiline: true` — многострочное поле ввода (`autosize`);
+     - в остальных случаях — однострочный ввод.
+   - **`number`** — числовой ввод (`n-input-number`) с ограничениями `min`, `max` и шагом `step`.
+   - **`boolean`** — переключатель (`n-switch`) с подписью и пояснением `description`.
+   - **`select`** — выпадающий список (`n-select`) с поддержкой `options`, `multiple`, `filterable` и `tag`.
+   - **`array`** — редактируемый список карточек элементов:
+     - кнопка добавления нового элемента (текст из `addButtonLabel` или «Добавить», автоматически блокируется при достижении `maxItems`);
+     - кнопка удаления для каждого элемента списка;
+     - динамический рендер всех полей из `itemFields` (`string` включая `directory`/`file` с кнопкой «Обзор», `number`, `boolean`, `select`).
+3. **Встроенные секции системных блоков** (для LAPS, `osaitp-cards` и списка кнопок `quick-actions`/`vnc`).
 
-#### Как правильно делать настройки в плагине сейчас
+#### Рекомендации по работе с настройками в плагине
 
-Чтобы пользователь мог удобно настраивать ваш плагин уже сейчас, рекомендуется:
-1. Хранить пользовательские настройки через `usePluginStore()` (`persist: "permanent"`, требует `store.write` в `plugin.json`) и предусмотреть компактный UI настроек внутри самого блока (например, кнопку с иконкой шестерёнки `SettingsOutline` + `<n-modal>`, `<n-drawer>` или `<n-popover>`).
-2. При чтении значения в блоке использовать приоритет: `props.block?.config?.<key>` → `store.get(...)` → значение по умолчанию. Это обеспечит плавную совместимость в будущем, когда оболочка начнёт автоматически рендерить `settingsSchema` в `BlockSettingsModal`.
+1. **Для параметров конкретного экземпляра блока** (например, интервал опроса, выбранные службы, список закладок `{ label, path }`) описывайте поля в `settingsSchema` внутри `plugin.json` (и `defineBlock`), а внутри компонента читайте их реактивно из `props.block?.config?.<key>` с fallback на значение по умолчанию.
+2. **Если настройки должны разделяться между всеми экземплярами или меняться кнопками прямо внутри блока**, используйте `usePluginStore()` (`persist: "permanent"`, требует `store.write` в `plugin.json`) и приоритет чтения `props.block?.config?.<key>` → `store.get(...)` → значение по умолчанию:
 
 ```vue
 <script setup lang="ts">
-import { computed, ref } from "vue";
-import { NButton, NDrawer, NDrawerContent, NForm, NFormItem, NIcon, NInputNumber, NSwitch } from "naive-ui";
-import { SettingsOutline } from "@vicons/ionicons5";
-import { usePluginStore, useMessage, type WorkspaceBlock } from "@tmadmin/sdk";
+import { computed } from "vue";
+import { NTag, NSpace } from "naive-ui";
+import { usePluginStore, type WorkspaceBlock } from "@tmadmin/sdk";
+
+interface BookmarkItem {
+  label: string;
+  path: string;
+}
 
 const props = defineProps<{ block?: WorkspaceBlock }>();
 const store = usePluginStore();
-const message = useMessage();
-
-const settingsOpen = ref(false);
-const draftInterval = ref<number>(store.get<number>("pollIntervalSec") ?? 15);
-const draftAutoRefresh = ref<boolean>(store.get<boolean>("autoRefresh") ?? true);
 
 const pollIntervalSec = computed<number>(() => {
   const fromBlock = props.block?.config?.pollIntervalSec;
-  if (typeof fromBlock === "number") return fromBlock;
+  if (typeof fromBlock === "number" && Number.isFinite(fromBlock)) return fromBlock;
   return store.get<number>("pollIntervalSec") ?? 15;
 });
 
-async function saveSettings(): Promise<void> {
-  await store.set("pollIntervalSec", draftInterval.value, { persist: "permanent" });
-  await store.set("autoRefresh", draftAutoRefresh.value, { persist: "permanent" });
-  settingsOpen.value = false;
-  message.success(`Настройки сохранены (интервал: ${pollIntervalSec.value} с)`);
-}
+const bookmarks = computed<BookmarkItem[]>(() => {
+  const raw = props.block?.config?.bookmarks;
+  if (!Array.isArray(raw)) return [];
+  return raw.filter(
+    (item): item is BookmarkItem =>
+      typeof item === "object" &&
+      item !== null &&
+      typeof (item as Record<string, unknown>).label === "string" &&
+      typeof (item as Record<string, unknown>).path === "string",
+  );
+});
 </script>
 
 <template>
-  <n-button size="tiny" quaternary circle title="Настройки плагина" @click="settingsOpen = true">
-    <template #icon><n-icon><SettingsOutline /></n-icon></template>
-  </n-button>
-
-  <n-drawer v-model:show="settingsOpen" :width="320" placement="right">
-    <n-drawer-content title="Настройки блока">
-      <n-form label-placement="top">
-        <n-form-item label="Интервал опроса (сек)">
-          <n-input-number v-model:value="draftInterval" :min="5" :max="300" :step="5" />
-        </n-form-item>
-        <n-form-item label="Автообновление">
-          <n-switch v-model:value="draftAutoRefresh" />
-        </n-form-item>
-      </n-form>
-      <template #footer>
-        <n-button type="primary" @click="saveSettings">Сохранить</n-button>
-      </template>
-    </n-drawer-content>
-  </n-drawer>
+  <n-space vertical size="small">
+    <n-tag size="small">Интервал: {{ pollIntervalSec }} с</n-tag>
+    <n-tag v-for="(bm, idx) in bookmarks" :key="idx" size="small" type="info">
+      {{ bm.label }}: {{ bm.path }}
+    </n-tag>
+  </n-space>
 </template>
 ```
 
@@ -518,12 +572,14 @@ defineBlock({
 
 ---
 
-### `useTarget`, `onTargetConnect`, `onTargetReset`
+### `useTarget`, `connectTarget`, `onTargetConnect`, `onTargetReset`
 
-Реактивный доступ к целевому хосту в шапке workspace и события жизненного цикла подключения:
+Реактивный доступ к целевому хосту в шапке workspace, программное переключение target и события жизненного цикла подключения:
 
 - `useTarget()` — возвращает `ComputedRef<Target | undefined>`. При редактировании поля ввода в шапке значение `target.value?.host` обновляется **динамически** со статусом `"idle"` (или `undefined` при очистке поля). Поддерживает override в изолированном симуляторе Developer Studio (`TARGET_OVERRIDE_KEY`).
-- `onTargetConnect(callback)` — вызывается при нажатии «Подключиться» (Enter, кнопка молнии или выбор ПК из истории). Идеально для немедленного запуска загрузки данных (например, LAPS-паролей, принтеров/SMB, диагностики, PowerShell-опроса). При вызове внутри `<script setup>` автоматически отписывается в `onUnmounted`.
+- `connectTarget(target)` — программно инициирует подключение к указанному ПК или IP-адресу через `TargetBar` **без необходимости указывать какое-либо разрешение в `permissions`**. Пробелы по краям обрезаются (`target.trim()`), а пустые строки игнорируются. При смонтированном `TargetBar` делегирует ему запуск ping-сессии и оповещение всех блоков; в изолированной среде или тестах без `TargetBar` обновляет `TargetStore` со статусом `"resolving"` и публикует событие `"target:connect"`.
+- `registerTargetConnectHandler(handler)` — регистрирует глобальный обработчик подключения (`TargetConnectHandler`), используемый оболочкой `TargetBar` или тестовым окружением для перехвата вызовов `connectTarget()`. Передача `null` сбрасывает текущий обработчик; возвращает функцию отписки.
+- `onTargetConnect(callback)` — вызывается при нажатии «Подключиться» (Enter, кнопка молнии, выбор ПК из истории или вызов `connectTarget()`). Идеально для немедленного запуска загрузки данных (например, LAPS-паролей, принтеров/SMB, диагностики, PowerShell-опроса). При вызове внутри `<script setup>` автоматически отписывается в `onUnmounted`.
 - `onTargetReset(callback)` — вызывается при изменении целевого узла в поле ввода, очистке или отключении (`reason: "input-changed" | "cleared" | "disconnected"`). Используйте для сброса кэшированных данных предыдущего ПК и остановки локальных процессов/таймеров/графиков.
 
 ```ts
@@ -548,7 +604,11 @@ interface TargetResetEvent {
   reason: "input-changed" | "cleared" | "disconnected";
 }
 
+type TargetConnectHandler = (target: string) => void | Promise<void>;
+
 function useTarget(): ComputedRef<Target | undefined>;
+function connectTarget(target: string): Promise<void>;
+function registerTargetConnectHandler(handler: TargetConnectHandler | null): () => void;
 function onTargetConnect(callback: (event: TargetConnectEvent) => void): () => void;
 function onTargetReset(callback: (event: TargetResetEvent) => void): () => void;
 ```
@@ -569,7 +629,7 @@ watch(
   { immediate: true },
 );
 
-// Немедленная загрузка при нажатии «Подключиться»
+// Немедленная загрузка при нажатии «Подключиться» или вызове connectTarget()
 onTargetConnect(async ({ host }) => {
   deviceData.value = await loadSomethingFor(host);
 });
@@ -578,6 +638,37 @@ onTargetConnect(async ({ host }) => {
 onTargetReset(() => {
   deviceData.value = null;
 });
+```
+
+#### Пример: кликабельная ссылка на хост через `connectTarget`
+
+Блоки (например, результаты поиска AD, заметки или список серверов) могут переключать глобальный target по клику на имя ПК или IP без дополнительных прав в `plugin.json`:
+
+```vue
+<script setup lang="ts">
+import { NButton, NSpace } from "naive-ui";
+import { connectTarget } from "@tmadmin/sdk";
+
+const hosts = ["WS-FIN-014", "10.20.30.40", "SRV-DC-01"];
+
+async function handleSelectHost(host: string): Promise<void> {
+  await connectTarget(host);
+}
+</script>
+
+<template>
+  <n-space vertical :size="6">
+    <n-button
+      v-for="host in hosts"
+      :key="host"
+      text
+      type="primary"
+      @click="void handleSelectHost(host)"
+    >
+      {{ host }}
+    </n-button>
+  </n-space>
+</template>
 ```
 
 ---
@@ -1523,7 +1614,7 @@ async function exportFindings(): Promise<void> {
    - `useTerminal().spawn` / `write` / `execScript` / `kill` / `listen` → `["terminal"]` (`runCommand`, `settings` и `useTerminalSettings()` работают без прав)
 4. **Prop блока и настройки**:
    - Объявляйте `defineProps<{ block?: WorkspaceBlock }>()` (опциональным, чтобы работал предпросмотр в Developer Studio).
-   - Учитывайте, что `BlockSettingsModal` пока не генерирует UI по произвольной `settingsSchema` — для пользовательских настроек добавляйте собственный UI внутри блока на базе Naive UI + `usePluginStore()` и читайте `props.block?.config?.<key>` с fallback на `usePluginStore()`.
+   - Описывайте настройки экземпляра блока в `settingsSchema` (`plugin.json` / `defineBlock`) — `BlockSettingsModal` автоматически сгенерирует форму (`string` включая `directory`/`file` с кнопкой «Обзор», `number`, `boolean`, `select`, `array`) и сохранит значения в `block.config`. Внутри блока читайте `props.block?.config?.<key>` с fallback на значение по умолчанию (или `usePluginStore()`, если настройка общая для плагина).
 
 ### Обязательный шаблон жизненного цикла блока
 ```vue

@@ -1,19 +1,20 @@
 {
   "id": "network-share-browser",
   "name": "Easy SMB",
-  "version": "1.0.4",
+  "version": "1.0.5",
   "author": "TMAdmin Core",
   "description": "Проводник по сетевой папке \\\\pc5700\\_WORK с контекстным меню копирования пути и запуска через PSExec",
   "icon": "FolderOpenOutline",
   "permissions": [
     "fs.read",
     "process.exec",
-    "fs.external"
+    "fs.external",
+    "store.write"
   ],
   "blocks": [
     {
       "id": "share-browser",
-      "title": "Сетевая папка _WORK",
+      "title": "Easy SMB",
       "entry": "blocks/ShareBrowserBlock.vue",
       "icon": "FolderOpenOutline",
       "description": "Проводник сетевой папки \\\\pc5700\\_WORK с контекстным меню и PSExec запуском",
@@ -24,6 +25,43 @@
       "minSize": {
         "w": 8,
         "h": 4
+      },
+      "settingsSchema": {
+        "defaultPath": {
+          "type": "string",
+          "format": "directory",
+          "label": "Стандартный путь",
+          "description": "Папка, открываемая по умолчанию при запуске блока",
+          "placeholder": "\\\\pc5700\\_WORK",
+          "default": "\\\\pc5700\\_WORK"
+        },
+        "rememberLastPath": {
+          "type": "boolean",
+          "label": "Сохранять последний путь",
+          "description": "Запоминать последнюю открытую папку между перезапусками",
+          "default": true
+        },
+        "bookmarks": {
+          "type": "array",
+          "label": "Закладки",
+          "description": "Быстрые переходы к часто используемым сетевым папкам",
+          "addButtonLabel": "Добавить закладку",
+          "maxItems": 20,
+          "default": [],
+          "itemFields": {
+            "label": {
+              "type": "string",
+              "label": "Название",
+              "placeholder": "Например: _WORK"
+            },
+            "path": {
+              "type": "string",
+              "format": "directory",
+              "label": "Путь",
+              "placeholder": "\\\\server\\share"
+            }
+          }
+        }
       }
     }
   ]

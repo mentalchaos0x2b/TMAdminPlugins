@@ -413,7 +413,7 @@
         {
           "version": "1.0.9",
           "minAppVersion": "0.1.0",
-          "releasedAt": "2026-11-27T21:30:21.377Z",
+          "releasedAt": "2026-11-29T20:48:14.126Z",
           "changelog": "Release version 1.0.9",
           "downloadUrl": "https://raw.githubusercontent.com/mentalchaos0x2b/TMAdminPlugins/main/plugins/network/1.0.9/plugin.zip",
           "sha256": "9849a1650e25d57a619b965eadaa359b550a6a39549c16f7d0dc11a0a742098e",
@@ -653,7 +653,7 @@
         {
           "version": "1.0.6",
           "minAppVersion": "0.1.0",
-          "releasedAt": "2026-11-27T21:30:21.35Z",
+          "releasedAt": "2026-11-29T20:48:14.100Z",
           "changelog": "Release version 1.0.6",
           "downloadUrl": "https://raw.githubusercontent.com/mentalchaos0x2b/TMAdminPlugins/main/plugins/laps/1.0.6/plugin.zip",
           "sha256": "43131ddd007eef9948fcf06a8c3de4d919001370dcda11125f9472f286395680",
@@ -761,7 +761,7 @@
         {
           "version": "1.0.2",
           "minAppVersion": "0.1.0",
-          "releasedAt": "2026-11-27T21:30:21.996Z",
+          "releasedAt": "2026-11-29T20:48:14.611Z",
           "changelog": "Release version 1.0.2",
           "downloadUrl": "https://raw.githubusercontent.com/mentalchaos0x2b/TMAdminPlugins/main/plugins/smb/1.0.2/plugin.zip",
           "sha256": "c3000fe3d2126b1fdddd6fcac07da3c2471d8c09f561702a8a84ea59803e4966",
@@ -866,7 +866,7 @@
         {
           "version": "1.0.2",
           "minAppVersion": "0.1.0",
-          "releasedAt": "2026-11-27T21:30:22.015Z",
+          "releasedAt": "2026-11-29T20:48:14.625Z",
           "changelog": "Release version 1.0.2",
           "downloadUrl": "https://raw.githubusercontent.com/mentalchaos0x2b/TMAdminPlugins/main/plugins/terminal/1.0.2/plugin.zip",
           "sha256": "a81cda159dd1fcc990a35be5860fd38b473f1eec4f6cc539851f553b70fcaa41",
@@ -906,7 +906,7 @@
       "icon": "FolderOpenOutline",
       "repository": "https://github.com/mentalchaos0x2b/TMAdminPlugins",
       "license": "MIT",
-      "latestVersion": "1.0.4",
+      "latestVersion": "1.0.5",
       "releases": [
         {
           "version": "1.0.1",
@@ -1023,6 +1023,74 @@
               "minSize": {
                 "w": 8,
                 "h": 4
+              }
+            }
+          ]
+        },
+        {
+          "version": "1.0.5",
+          "minAppVersion": "0.1.0",
+          "releasedAt": "2026-11-29T20:48:14.141Z",
+          "changelog": "Release version 1.0.5",
+          "downloadUrl": "https://raw.githubusercontent.com/mentalchaos0x2b/TMAdminPlugins/main/plugins/network-share-browser/1.0.5/plugin.zip",
+          "sha256": "8a824746054496b4048e927c37e6a765d5591d4fba738a075700c999099074f6",
+          "permissions": [
+            "fs.read",
+            "process.exec",
+            "fs.external",
+            "store.write"
+          ],
+          "blocks": [
+            {
+              "id": "share-browser",
+              "title": "Easy SMB",
+              "entry": "blocks/ShareBrowserBlock.vue",
+              "icon": "FolderOpenOutline",
+              "description": "Проводник сетевой папки \\\\pc5700\\_WORK с контекстным меню и PSExec запуском",
+              "defaultSize": {
+                "w": 12,
+                "h": 6
+              },
+              "minSize": {
+                "w": 8,
+                "h": 4
+              },
+              "settingsSchema": {
+                "defaultPath": {
+                  "type": "string",
+                  "format": "directory",
+                  "label": "Стандартный путь",
+                  "description": "Папка, открываемая по умолчанию при запуске блока",
+                  "placeholder": "\\\\pc5700\\_WORK",
+                  "default": "\\\\pc5700\\_WORK"
+                },
+                "rememberLastPath": {
+                  "type": "boolean",
+                  "label": "Сохранять последний путь",
+                  "description": "Запоминать последнюю открытую папку между перезапусками",
+                  "default": true
+                },
+                "bookmarks": {
+                  "type": "array",
+                  "label": "Закладки",
+                  "description": "Быстрые переходы к часто используемым сетевым папкам",
+                  "addButtonLabel": "Добавить закладку",
+                  "maxItems": 20,
+                  "default": [],
+                  "itemFields": {
+                    "label": {
+                      "type": "string",
+                      "label": "Название",
+                      "placeholder": "Например: _WORK"
+                    },
+                    "path": {
+                      "type": "string",
+                      "format": "directory",
+                      "label": "Путь",
+                      "placeholder": "\\\\server\\share"
+                    }
+                  }
+                }
               }
             }
           ]
@@ -1203,7 +1271,7 @@
         {
           "version": "1.0.5",
           "minAppVersion": "0.1.0",
-          "releasedAt": "2026-11-27T21:30:21.956Z",
+          "releasedAt": "2026-11-29T20:48:14.580Z",
           "changelog": "Release version 1.0.5",
           "downloadUrl": "https://raw.githubusercontent.com/mentalchaos0x2b/TMAdminPlugins/main/plugins/quick-actions/1.0.5/plugin.zip",
           "sha256": "d6fb50f1855bc1b2dd0ffbdebad326346a8b29143896aaffada7e6f4708db941",
@@ -1237,7 +1305,7 @@
     {
       "id": "notes",
       "name": "Заметки",
-      "description": "Быстрые рабочие заметки и напоминания администратора с постоянным автосохранением",
+      "description": "Быстрые рабочие заметки администратора с форматированием, нумерацией строк и кликабельными хостами/IP",
       "author": {
         "name": "TMAdmin Core",
         "url": "https://github.com/mentalchaos0x2b"
@@ -1246,7 +1314,7 @@
       "icon": "DocumentTextOutline",
       "repository": "https://github.com/mentalchaos0x2b/TMAdminPlugins",
       "license": "MIT",
-      "latestVersion": "0.1.1",
+      "latestVersion": "0.2.0",
       "releases": [
         {
           "version": "0.1.0",
@@ -1279,7 +1347,7 @@
         {
           "version": "0.1.1",
           "minAppVersion": "0.1.0",
-          "releasedAt": "2026-11-27T21:30:21.424Z",
+          "releasedAt": "2026-11-29T20:22:35.92Z",
           "changelog": "Release version 0.1.1",
           "downloadUrl": "https://raw.githubusercontent.com/mentalchaos0x2b/TMAdminPlugins/main/plugins/notes/0.1.1/plugin.zip",
           "sha256": "acdf56bc40f48faff13257dd37dc6ec92428cccdb88d64917f998ae35b52c549",
@@ -1300,6 +1368,54 @@
               "minSize": {
                 "w": 6,
                 "h": 4
+              }
+            }
+          ]
+        },
+        {
+          "version": "0.2.0",
+          "minAppVersion": "0.1.0",
+          "releasedAt": "2026-11-29T20:48:14.163Z",
+          "changelog": "Release version 0.2.0",
+          "downloadUrl": "https://raw.githubusercontent.com/mentalchaos0x2b/TMAdminPlugins/main/plugins/notes/0.2.0/plugin.zip",
+          "sha256": "0959aa4d92c2500ae07f4daacd470779440f39ec86f93f68fc06dc8687a8830d",
+          "permissions": [
+            "store.write"
+          ],
+          "blocks": [
+            {
+              "id": "notes",
+              "title": "Заметки",
+              "entry": "blocks/NotesBlock.vue",
+              "icon": "DocumentTextOutline",
+              "description": "Компактный блок заметок с форматированием текста, нумерацией строк и подключением к ПК/IP по клику",
+              "defaultSize": {
+                "w": 24,
+                "h": 10
+              },
+              "minSize": {
+                "w": 6,
+                "h": 4
+              },
+              "settingsSchema": {
+                "detectHostnames": {
+                  "type": "boolean",
+                  "label": "Выделять имена ПК и домены",
+                  "description": "Подсвечивать имена узлов (pc1, pc123, nb1, srv-01, host.local) для подключения по клику",
+                  "default": true
+                },
+                "detectIpAddresses": {
+                  "type": "boolean",
+                  "label": "Выделять IP-адреса",
+                  "description": "Подсвечивать IPv4-адреса для подключения по клику",
+                  "default": true
+                },
+                "showLineNumbers": {
+                  "type": "boolean",
+                  "label": "Номера строк (VS Code)",
+                  "description": "Показывать нумерацию строк слева от текста",
+                  "default": true
+                }
               }
             }
           ]
@@ -1383,7 +1499,7 @@
         {
           "version": "1.0.3",
           "minAppVersion": "0.1.0",
-          "releasedAt": "2026-11-27T21:30:21.459Z",
+          "releasedAt": "2026-11-29T20:48:14.186Z",
           "changelog": "Release version 1.0.3",
           "downloadUrl": "https://raw.githubusercontent.com/mentalchaos0x2b/TMAdminPlugins/main/plugins/osaitp-cards/1.0.3/plugin.zip",
           "sha256": "a3a0e4754517fb2350d4969ef36c8d469d005a1d91d1654a042bfa622a65bfa4",
@@ -1459,7 +1575,7 @@
         {
           "version": "1.0.1",
           "minAppVersion": "0.1.0",
-          "releasedAt": "2026-11-27T21:30:21.451Z",
+          "releasedAt": "2026-11-29T20:48:14.180Z",
           "changelog": "Release version 1.0.1",
           "downloadUrl": "https://raw.githubusercontent.com/mentalchaos0x2b/TMAdminPlugins/main/plugins/notify-service/1.0.1/plugin.zip",
           "sha256": "862f361f534ae97c5ca83bc761c7ba5e1c36b8e3d81152db4b0ea6ce507a789a",
@@ -1489,6 +1605,6 @@
       ]
     }
   ],
-  "updatedAt": "2026-11-27T21:30:22.016Z",
+  "updatedAt": "2026-11-29T20:48:14.626Z",
   "schemaVersion": 1
 }

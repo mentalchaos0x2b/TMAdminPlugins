@@ -1,28 +1,48 @@
 {
-    "id":  "notes",
-    "name":  "Заметки",
-    "version":  "0.1.1",
-    "author":  "TMAdmin Core",
-    "description":  "Быстрые рабочие заметки и напоминания администратора с постоянным автосохранением",
-    "icon":  "DocumentTextOutline",
-    "permissions":  [
-                        "store.write"
-                    ],
-    "blocks":  [
-                   {
-                       "id":  "notes",
-                       "title":  "Заметки",
-                       "entry":  "blocks/NotesBlock.vue",
-                       "icon":  "DocumentTextOutline",
-                       "description":  "Полноэкранный блок заметок с автосохранением, статистикой и адаптацией к любому размеру",
-                       "defaultSize":  {
-                                           "w":  24,
-                                           "h":  10
-                                       },
-                       "minSize":  {
-                                       "w":  6,
-                                       "h":  4
-                                   }
-                   }
-               ]
+  "id": "notes",
+  "name": "Заметки",
+  "version": "0.2.0",
+  "author": "TMAdmin Core",
+  "description": "Быстрые рабочие заметки администратора с форматированием, нумерацией строк и кликабельными хостами/IP",
+  "icon": "DocumentTextOutline",
+  "permissions": [
+    "store.write"
+  ],
+  "blocks": [
+    {
+      "id": "notes",
+      "title": "Заметки",
+      "entry": "blocks/NotesBlock.vue",
+      "icon": "DocumentTextOutline",
+      "description": "Компактный блок заметок с форматированием текста, нумерацией строк и подключением к ПК/IP по клику",
+      "defaultSize": {
+        "w": 24,
+        "h": 10
+      },
+      "minSize": {
+        "w": 6,
+        "h": 4
+      },
+      "settingsSchema": {
+        "detectHostnames": {
+          "type": "boolean",
+          "label": "Выделять имена ПК и домены",
+          "description": "Подсвечивать имена узлов (pc1, pc123, nb1, srv-01, host.local) для подключения по клику",
+          "default": true
+        },
+        "detectIpAddresses": {
+          "type": "boolean",
+          "label": "Выделять IP-адреса",
+          "description": "Подсвечивать IPv4-адреса для подключения по клику",
+          "default": true
+        },
+        "showLineNumbers": {
+          "type": "boolean",
+          "label": "Номера строк (VS Code)",
+          "description": "Показывать нумерацию строк слева от текста",
+          "default": true
+        }
+      }
+    }
+  ]
 }
