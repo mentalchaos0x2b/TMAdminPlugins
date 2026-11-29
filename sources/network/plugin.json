@@ -1,7 +1,7 @@
 {
     "id":  "network",
     "name":  "Мониторинг сети",
-    "version":  "1.0.9",
+    "version":  "1.0.10",
     "author":  "TMAdmin Core",
     "description":  "Сетевая диагностика: информация о целевом узле и график задержки RTT в реальном времени",
     "icon":  "PulseOutline",
@@ -38,7 +38,15 @@
                        "minSize":  {
                                        "w":  8,
                                        "h":  6
-                                   }
+                                   },
+                       "settingsSchema":  {
+                                              "autoPing":  {
+                                                               "type":  "boolean",
+                                                               "label":  "Автоматический пинг",
+                                                               "description":  "Автоматически запускать и обновлять график пинга при подключении к узлу",
+                                                               "default":  true
+                                                           }
+                                          }
                    }
                ]
 }

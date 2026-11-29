@@ -21,10 +21,13 @@ import {
 } from "../lib/networkMetrics";
 
 const props = defineProps<{
-  block?: { id?: string };
+  block?: { id?: string; config?: Record<string, unknown> };
 }>();
 
 const blockId = computed<string>(() => props.block?.id?.trim() || "");
+const autoPing = computed<boolean>(() =>
+  props.block?.config?.autoPing !== undefined ? Boolean(props.block.config.autoPing) : true,
+);
 
 const target = useTarget();
 const exec = useExec();
@@ -38,7 +41,9 @@ const FIXED_LABELS: string[] = Array.from({ length: MAX_POINTS }, (_, i) => `#${
 
 const isPinging = ref<boolean>(false);
 const globalIsPinging = ref<boolean>(Boolean(sharedStore.get<boolean>("target.is_pinging")));
-const effectiveIsPinging = computed<boolean>(() => isPinging.value || globalIsPinging.value);
+const effectiveIsPinging = computed<boolean>(
+  () => isPinging.value || (autoPing.value && globalIsPinging.value),
+);
 const rttHistory = ref<(number | null)[]>([]);
 const activePingId = ref<string | null>(null);
 const unlistenFn = ref<(() => void) | null>(null);
@@ -164,7 +169,7 @@ async function stopPing(): Promise<void> {
 
 async function togglePing(): Promise<void> {
   if (effectiveIsPinging.value) {
-    if (globalIsPinging.value) {
+    if (autoPing.value && globalIsPinging.value) {
       sharedStore.publish("target:ping_control", { action: "stop" });
     }
     if (isPinging.value) {
@@ -507,7 +512,7 @@ let lastSyncedMs: number | null = null;
 watch(
   () => [target.value?.lastChecked, target.value?.responseTimeMs, target.value?.status] as const,
   ([lastChecked, rtt, status]) => {
-    if (isPinging.value || !currentTargetHost.value) return;
+    if (!autoPing.value || isPinging.value || !currentTargetHost.value) return;
     if (lastChecked && lastChecked !== lastSyncedTimestamp) {
       lastSyncedTimestamp = lastChecked;
       if (typeof rtt === "number") {
@@ -561,12 +566,18 @@ watch(
   (val) => {
     const nextGlobal = Boolean(val);
     globalIsPinging.value = nextGlobal;
-    if (nextGlobal && isPinging.value) {
+    if (autoPing.value && nextGlobal && isPinging.value) {
       void stopPing();
     }
   },
   { immediate: true },
 );
+
+watch(autoPing, (enabled) => {
+  if (enabled && globalIsPinging.value && isPinging.value) {
+    void stopPing();
+  }
+});
 
 watch(
   () => props.block?.id,
@@ -597,7 +608,7 @@ onMounted(() => {
   unsubGlobalPingState = sharedStore.subscribe<boolean>("target.is_pinging", (val) => {
     const nextGlobal = Boolean(val);
     globalIsPinging.value = nextGlobal;
-    if (nextGlobal && isPinging.value) {
+    if (autoPing.value && nextGlobal && isPinging.value) {
       void stopPing();
     }
   });

@@ -12,7 +12,7 @@
       "icon": "PulseOutline",
       "repository": "https://github.com/mentalchaos0x2b/TMAdminPlugins",
       "license": "MIT",
-      "latestVersion": "1.0.9",
+      "latestVersion": "1.0.10",
       "releases": [
         {
           "version": "1.0.0",
@@ -453,6 +453,58 @@
               }
             }
           ]
+        },
+        {
+          "version": "1.0.10",
+          "minAppVersion": "0.1.0",
+          "releasedAt": "2026-11-29T21:07:04.496Z",
+          "changelog": "Release version 1.0.10",
+          "downloadUrl": "https://raw.githubusercontent.com/mentalchaos0x2b/TMAdminPlugins/main/plugins/network/1.0.10/plugin.zip",
+          "sha256": "14618faeaac11e769cebd2d864df07ef8c492bc7c8289bb083aae71ba08fecf6",
+          "permissions": [
+            "net.ping",
+            "store.write"
+          ],
+          "blocks": [
+            {
+              "id": "info",
+              "title": "Информация об узле",
+              "entry": "blocks/DeviceInfo.vue",
+              "icon": "InformationCircleOutline",
+              "description": "Параметры текущего целевого узла (IP, статус, задержка, заметки)",
+              "defaultSize": {
+                "w": 8,
+                "h": 6
+              },
+              "minSize": {
+                "w": 6,
+                "h": 4
+              }
+            },
+            {
+              "id": "ping-chart",
+              "title": "График задержки (Ping)",
+              "entry": "blocks/PingChart.vue",
+              "icon": "PulseOutline",
+              "description": "График RTT в реальном времени с метриками min/avg/max/jitter/loss%",
+              "defaultSize": {
+                "w": 16,
+                "h": 8
+              },
+              "minSize": {
+                "w": 8,
+                "h": 6
+              },
+              "settingsSchema": {
+                "autoPing": {
+                  "type": "boolean",
+                  "label": "Автоматический пинг",
+                  "description": "Автоматически запускать и обновлять график пинга при подключении к узлу",
+                  "default": true
+                }
+              }
+            }
+          ]
         }
       ]
     },
@@ -653,7 +705,7 @@
         {
           "version": "1.0.6",
           "minAppVersion": "0.1.0",
-          "releasedAt": "2026-11-29T20:48:14.100Z",
+          "releasedAt": "2026-11-29T21:07:04.467Z",
           "changelog": "Release version 1.0.6",
           "downloadUrl": "https://raw.githubusercontent.com/mentalchaos0x2b/TMAdminPlugins/main/plugins/laps/1.0.6/plugin.zip",
           "sha256": "43131ddd007eef9948fcf06a8c3de4d919001370dcda11125f9472f286395680",
@@ -761,7 +813,7 @@
         {
           "version": "1.0.2",
           "minAppVersion": "0.1.0",
-          "releasedAt": "2026-11-29T20:48:14.611Z",
+          "releasedAt": "2026-11-29T21:07:05.079Z",
           "changelog": "Release version 1.0.2",
           "downloadUrl": "https://raw.githubusercontent.com/mentalchaos0x2b/TMAdminPlugins/main/plugins/smb/1.0.2/plugin.zip",
           "sha256": "c3000fe3d2126b1fdddd6fcac07da3c2471d8c09f561702a8a84ea59803e4966",
@@ -866,7 +918,7 @@
         {
           "version": "1.0.2",
           "minAppVersion": "0.1.0",
-          "releasedAt": "2026-11-29T20:48:14.625Z",
+          "releasedAt": "2026-11-29T21:07:05.096Z",
           "changelog": "Release version 1.0.2",
           "downloadUrl": "https://raw.githubusercontent.com/mentalchaos0x2b/TMAdminPlugins/main/plugins/terminal/1.0.2/plugin.zip",
           "sha256": "a81cda159dd1fcc990a35be5860fd38b473f1eec4f6cc539851f553b70fcaa41",
@@ -1030,7 +1082,7 @@
         {
           "version": "1.0.5",
           "minAppVersion": "0.1.0",
-          "releasedAt": "2026-11-29T20:48:14.141Z",
+          "releasedAt": "2026-11-29T21:07:04.527Z",
           "changelog": "Release version 1.0.5",
           "downloadUrl": "https://raw.githubusercontent.com/mentalchaos0x2b/TMAdminPlugins/main/plugins/network-share-browser/1.0.5/plugin.zip",
           "sha256": "8a824746054496b4048e927c37e6a765d5591d4fba738a075700c999099074f6",
@@ -1271,7 +1323,7 @@
         {
           "version": "1.0.5",
           "minAppVersion": "0.1.0",
-          "releasedAt": "2026-11-29T20:48:14.580Z",
+          "releasedAt": "2026-11-29T21:07:05.040Z",
           "changelog": "Release version 1.0.5",
           "downloadUrl": "https://raw.githubusercontent.com/mentalchaos0x2b/TMAdminPlugins/main/plugins/quick-actions/1.0.5/plugin.zip",
           "sha256": "d6fb50f1855bc1b2dd0ffbdebad326346a8b29143896aaffada7e6f4708db941",
@@ -1375,7 +1427,7 @@
         {
           "version": "0.2.0",
           "minAppVersion": "0.1.0",
-          "releasedAt": "2026-11-29T20:48:14.163Z",
+          "releasedAt": "2026-11-29T21:07:04.534Z",
           "changelog": "Release version 0.2.0",
           "downloadUrl": "https://raw.githubusercontent.com/mentalchaos0x2b/TMAdminPlugins/main/plugins/notes/0.2.0/plugin.zip",
           "sha256": "0959aa4d92c2500ae07f4daacd470779440f39ec86f93f68fc06dc8687a8830d",
@@ -1499,7 +1551,7 @@
         {
           "version": "1.0.3",
           "minAppVersion": "0.1.0",
-          "releasedAt": "2026-11-29T20:48:14.186Z",
+          "releasedAt": "2026-11-29T21:07:04.560Z",
           "changelog": "Release version 1.0.3",
           "downloadUrl": "https://raw.githubusercontent.com/mentalchaos0x2b/TMAdminPlugins/main/plugins/osaitp-cards/1.0.3/plugin.zip",
           "sha256": "a3a0e4754517fb2350d4969ef36c8d469d005a1d91d1654a042bfa622a65bfa4",
@@ -1575,7 +1627,7 @@
         {
           "version": "1.0.1",
           "minAppVersion": "0.1.0",
-          "releasedAt": "2026-11-29T20:48:14.180Z",
+          "releasedAt": "2026-11-29T21:07:04.553Z",
           "changelog": "Release version 1.0.1",
           "downloadUrl": "https://raw.githubusercontent.com/mentalchaos0x2b/TMAdminPlugins/main/plugins/notify-service/1.0.1/plugin.zip",
           "sha256": "862f361f534ae97c5ca83bc761c7ba5e1c36b8e3d81152db4b0ea6ce507a789a",
@@ -1605,6 +1657,6 @@
       ]
     }
   ],
-  "updatedAt": "2026-11-29T20:48:14.626Z",
+  "updatedAt": "2026-11-29T21:07:05.097Z",
   "schemaVersion": 1
 }
