@@ -1,0 +1,13 @@
+{
+  "id": "ip-scanner",
+  "name": "IP Scanner",
+  "author": {
+    "name": "TMAdmin Core",
+    "url": "https://github.com/mentalchaos0x2b"
+  },
+  "category": "network",
+  "license": "MIT",
+  "minAppVersion": "0.1.0",
+  "changelog": "Первый релиз быстрого многопоточного сканера IP-диапазонов и открытых портов.",
+  "description": "Аналог Advanced IP Scanner для TMAdmin: быстрое сканирование CIDR и диапазонов IPv4, определение DNS/NetBIOS имён, MAC-адресов и открытых TCP-портов."
+}

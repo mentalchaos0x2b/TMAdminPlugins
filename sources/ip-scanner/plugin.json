@@ -1,0 +1,31 @@
+{
+  "id": "ip-scanner",
+  "name": "IP Scanner",
+  "version": "1.0.0",
+  "author": "TMAdmin Core",
+  "description": "Быстрый многопоточный сканер подсетей (аналог Advanced IP Scanner): поиск активных узлов, DNS/NetBIOS имён, MAC-адресов и открытых TCP-портов.",
+  "icon": "SearchOutline",
+  "permissions": [
+    "process.exec",
+    "fs.external",
+    "fs.write",
+    "store.write"
+  ],
+  "blocks": [
+    {
+      "id": "scanner",
+      "title": "IP Scanner",
+      "entry": "blocks/IpScannerBlock.vue",
+      "icon": "SearchOutline",
+      "defaultSize": {
+        "w": 16,
+        "h": 10
+      },
+      "minSize": {
+        "w": 10,
+        "h": 6
+      },
+      "description": "Сканер диапазона IP-адресов, открытых портов, DNS/NetBIOS имён и MAC-адресов"
+    }
+  ]
+}
